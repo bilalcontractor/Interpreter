@@ -2,11 +2,21 @@ import java.util.List;
 
 
 public class Parser {
+    private static class ParseError extends RuntimeException{}
+
     private final List<Token> tokens;
     private int current = 0;
 
     public Parser(List<Token> tokens) {
         this.tokens = tokens;
+    }
+
+    public Expr parse() {
+        try {
+            return expression();
+        } catch(ParseError error) {
+            return null;
+        }
     }
 
     private Expr expression() {
@@ -81,7 +91,8 @@ public class Parser {
             consume(TokenType.RIGHT_PAREN, "Expect a ')' after expression");
             return new Expr.Grouping(expr);
         }
-        return null;
+
+        throw error(peek(), "Expect expression");
     }
 
     private Token consume(TokenType type, String message) {
@@ -119,5 +130,32 @@ public class Parser {
 
     private Token previous() {
         return tokens.get(current - 1);
+    }
+
+    private ParseError error(Token token, String message) {
+        Lox.error(token, message);
+        return new ParseError();
+    }
+
+    private void synchronize() {
+        advance();
+
+        while (!isAtEnd()) {
+            if (previous().type == TokenType.SEMMICOLON) return;
+            
+            switch (peek().type) {
+                case CLASS:
+                case FUN:
+                case VAR:
+                case FOR:
+                case IF:
+                case WHILE:
+                case PRINT:
+                case RETURN:
+                    return;
+            }
+
+            advance();
+        }
     }
 }
