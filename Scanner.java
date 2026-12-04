@@ -120,6 +120,8 @@ public class Scanner {
         }
     }
 
+    // Consume the longest run of identifier chars, then look it up in the
+    // keyword table; reserved words get their own type, the rest are identifiers.
     private void identifier() {
         while (isAlpha(peek()) || isDigit(peek())) advance();
 
@@ -146,6 +148,8 @@ public class Scanner {
             advance();
         }
 
+        // Only treat '.' as a decimal point when a digit follows it, so a
+        // trailing dot isn't consumed as part of the number.
         if (peek() == '.' && isDigit(peek(1))) {
             advance();
 

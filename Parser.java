@@ -19,6 +19,8 @@ public class Parser {
         }
     }
 
+    // Each rule below handles one precedence level and defers to the next-higher
+    // one, forming the recursive-descent cascade from lowest to highest binding.
     private Expr expression() {
         return comma();
     }
@@ -35,6 +37,8 @@ public class Parser {
         return expr;
     }
 
+    // Right-associative: the else branch recurses into ternary(), so
+    // a ? b : c ? d : e groups as a ? b : (c ? d : e).
     private Expr ternary() {
         Expr expr = equality();
 
@@ -162,6 +166,8 @@ public class Parser {
         return new ParseError();
     }
 
+    // Panic-mode recovery: after an error, discard tokens until the next
+    // statement boundary so parsing can resume instead of cascading errors.
     private void synchronize() {
         advance();
 
