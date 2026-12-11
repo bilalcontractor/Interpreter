@@ -55,15 +55,19 @@ public class Interpreter implements Expr.Visitor<Object> {
                 return (double)left >= (double)right;
             case COMMA:
                 return right;
-            
-            default: 
-                return null;
         }
+        return null;
     }
 
     @Override 
     public Object visitTernaryExpr(Expr.Ternary expr) {
+        Object condition = evaluate(expr.condition);
 
+        // Only evaluate the branch that is selected
+        if (isTruthy(condition)) {
+            return evaluate(expr.thenBranch);
+        }
+        return evaluate(expr.elseBranch);
     }
 
 
@@ -72,7 +76,15 @@ public class Interpreter implements Expr.Visitor<Object> {
     }
 
     private boolean isTruthy(Object object) {
-        if (object == null || ((boolean) object) == false) return false;
+        if (object == null) return false;
+        if (object instanceof Boolean) return (boolean) object;
         return true;
     }
+
+    private boolean isEqual(Object a, Object b) {
+        if (a == null && b == null) return true;
+        if (a == null) return false;
+
+        return a.equals(b);
+    } 
 }
