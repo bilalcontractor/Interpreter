@@ -9,6 +9,8 @@ import java.util.List;
 
 public class Lox {
     static boolean hadError = false;
+    static boolean hadRuntimeError = false;
+    private static final Interpreter interpreter = new Interpreter();
     public static void main(String[] args) throws IOException {
 
         if (args.length > 1) {
@@ -21,14 +23,15 @@ public class Lox {
         }
     }
 
-    private static void runFile(String path) throws IOException{
+    static void runFile(String path) throws IOException{
         byte[] bytes = Files.readAllBytes(Paths.get(path));
         run(new String(bytes, Charset.defaultCharset()));
 
         if (hadError) System.exit(65);
+        if (hadRuntimeError) System.exit(70);
     }
 
-    private static void runPrompt() throws IOException {
+    static void runPrompt() throws IOException {
         InputStreamReader input = new InputStreamReader(System.in);
         BufferedReader reader = new BufferedReader(input);
 
@@ -41,7 +44,7 @@ public class Lox {
         }
     } 
 
-    private static void run(String source) {
+    static void run(String source) {
         Scanner scanner = new Scanner((source));
         List<Token> tokens = scanner.scanTokens();
 
@@ -49,6 +52,7 @@ public class Lox {
         Expr expression = parser.parse();
 
         if (hadError) return;
+        interpreter.interpret(expression);
     }
 
     static void error(int line, String message) {
@@ -61,7 +65,12 @@ public class Lox {
         }
     }
 
-    private static void report(int line, String where, String message) {
+    static void RuntimeError(Interpreter.RuntimeError error) {
+        System.err.println(error.getMessage() + "\n[line " + error.token.line + "]");
+        hadRuntimeError = true;
+    }
+
+    static void report(int line, String where, String message) {
         System.err.println("line " + line + " Error " + where + ": " + message);
         hadError = true;
     }

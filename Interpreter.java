@@ -1,4 +1,24 @@
 public class Interpreter implements Expr.Visitor<Object> {
+    static class RuntimeError extends RuntimeException {
+        final Token token;
+
+        public RuntimeError(Token token, String message) {
+            super(message);
+            this.token = token;
+        }
+    }
+
+    public void interpret(Expr expression) {
+        try {
+            Object value = evaluate(expression);
+            String text = value.toString();
+            if (value == null) text = "nil";
+            System.out.println(text);
+        } catch (RuntimeError error) {
+            Lox.RuntimeError(error);
+        }
+    }
+
     @Override
     public Object visitLiteralExpr(Expr.Literal expr) {
         return expr.value;
@@ -14,6 +34,7 @@ public class Interpreter implements Expr.Visitor<Object> {
         Object right = evaluate(expr.right);
 
         if (expr.operator.type == TokenType.MINUS) {
+            checkNumberOperand(expr.operator, right);
             return -(double) right;
         } else if (expr.operator.type == TokenType.BANG) {
             return !isTruthy(right);
@@ -28,7 +49,8 @@ public class Interpreter implements Expr.Visitor<Object> {
         Object right = evaluate(expr.right);
 
         switch (expr.operator.type) {
-            case MINUS: 
+            case MINUS:
+                checkNumberOperand(expr.operator, left, right);
                 return (double)left - (double)right;
             case PLUS: 
                 if (left instanceof Double && right instanceof Double) {
@@ -36,22 +58,31 @@ public class Interpreter implements Expr.Visitor<Object> {
                 } else if (left instanceof String && right instanceof String) {
                     return String.valueOf(left) + String.valueOf(right);
                 }
-                break; // no reason to continue, plus cannot be acted upon
-            case SLASH: 
+                throw new RuntimeError(expr.operator, "Operands must be 2 numbers or 2 strings"); 
+            case SLASH:
+                checkNumberOperand(expr.operator, left, right);
+                if ((double)left == 0 && (double)right == 0) {
+                    throw new RuntimeError(expr.operator, "Can't divide by 0");
+                }
                 return (double)left / (double)right;
-            case STAR: 
+            case STAR:
+                checkNumberOperand(expr.operator, left, right);
                 return (double)left * (double)right;
             case BANG_EQUAL:
                 return !left.equals(right);
             case EQUAL_EQUAL:
                 return left.equals(right);
-            case LESS: 
+            case LESS:
+                checkNumberOperand(expr.operator, left, right);
                 return (double) left < (double)right;
             case LESS_EQUAL:
+                checkNumberOperand(expr.operator, left, right);
                 return (double)left <=(double)right;
             case GREATER:
+                checkNumberOperand(expr.operator, left, right);
                 return (double)left > (double)right;
             case GREATER_EQUAL:
+                checkNumberOperand(expr.operator, left, right);
                 return (double)left >= (double)right;
             case COMMA:
                 return right;
@@ -87,4 +118,14 @@ public class Interpreter implements Expr.Visitor<Object> {
 
         return a.equals(b);
     } 
+
+    private void checkNumberOperand(Token operator, Object number) {
+        if (number instanceof Double) return;
+        throw new RuntimeError(operator, "Operator must be a number");
+    }
+
+    private void checkNumberOperand(Token operator, Object left, Object right) {
+        checkNumberOperand(operator, left);
+        checkNumberOperand(operator, right);
+    }
 }
