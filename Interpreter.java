@@ -1,4 +1,6 @@
-public class Interpreter implements Expr.Visitor<Object> {
+import java.util.List;
+
+public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     static class RuntimeError extends RuntimeException {
         final Token token;
 
@@ -8,12 +10,11 @@ public class Interpreter implements Expr.Visitor<Object> {
         }
     }
 
-    public void interpret(Expr expression) {
+    public void interpret(List<Stmt> statements) {
         try {
-            Object value = evaluate(expression);
-            String text = value.toString();
-            if (value == null) text = "nil";
-            System.out.println(text);
+            for (Stmt statement : statements) {
+                statement.accept(this);
+            }
         } catch (RuntimeError error) {
             Lox.RuntimeError(error);
         }
@@ -99,6 +100,19 @@ public class Interpreter implements Expr.Visitor<Object> {
             return evaluate(expr.thenBranch);
         }
         return evaluate(expr.elseBranch);
+    }
+
+    @Override 
+    public Void visitExpressionStmt(Stmt.Expression stmt) {
+        evaluate(stmt.expression);
+        return null;
+    } 
+
+    @Override 
+    public Void visitPrintStmt(Stmt.Print stmt) {
+        Object value = evaluate(stmt.expression);
+        System.out.println(value.toString());
+        return null;
     }
 
 
