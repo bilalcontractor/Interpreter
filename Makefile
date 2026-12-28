@@ -1,7 +1,8 @@
 # Build output goes here (already ignored by .gitignore)
 BUILD_DIR := build
+SRC_DIR   := src
 
-SOURCES := $(wildcard *.java)
+SOURCES := $(wildcard $(SRC_DIR)/*.java)
 MAIN    := Lox
 
 .PHONY: all run ast clean
@@ -18,11 +19,11 @@ $(BUILD_DIR)/.compiled: $(SOURCES)
 run: all
 	java -cp $(BUILD_DIR) $(MAIN) $(FILE)
 
-# Regenerate Expr.java and Stmt.java from tool/GenerateAst.java
+# Regenerate src/Expr.java and src/Stmt.java from tool/GenerateAst.java
 ast:
 	@mkdir -p $(BUILD_DIR)
 	javac -d $(BUILD_DIR) tool/GenerateAst.java
-	java -cp $(BUILD_DIR) tool.GenerateAst .
+	java -cp $(BUILD_DIR) tool.GenerateAst $(SRC_DIR)
 
 clean:
 	rm -rf $(BUILD_DIR)
