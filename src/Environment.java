@@ -13,6 +13,6 @@ public class Environment {
             return values.get(name.lexeme);
         }
 
-        throw new RuntimeError(name, "Undefined variable '" + name.lexeme + "'.");
+        throw new Interpreter.RuntimeError(name, "Undefined variable '" + name.lexeme + "'.");
     }
 }
