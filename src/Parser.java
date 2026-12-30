@@ -66,12 +66,28 @@ public class Parser {
         return comma();
     }
 
-    private Expr comma() {
+    private Expr assignment() {
         Expr expr = ternary();
+
+        if (match(TokenType.EQUAL)) {
+            Token equals = previous();
+            Expr value = assignment(); // right associative, recursive call
+
+            if (expr instanceof Expr.Variable) {
+                Token name = ((Expr.Variable)expr).name;
+                return new Expr.Assign(name, value);
+            }
+            error(equals, "Invalid assignment target. ");
+        }
+        return expr;
+    }
+
+    private Expr comma() {
+        Expr expr = assignment();
 
         while (match(TokenType.COMMA)) {
             Token operator = previous();
-            Expr right = ternary();
+            Expr right = assignment();
             expr = new Expr.Binary(expr, operator, right);
         }
 
