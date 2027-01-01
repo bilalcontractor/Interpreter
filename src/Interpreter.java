@@ -15,7 +15,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     public void interpret(List<Stmt> statements) {
         try {
             for (Stmt statement : statements) {
-                statement.accept(this);
+                execute(statement);
             }
         } catch (RuntimeError error) {
             Lox.RuntimeError(error);
@@ -128,6 +128,14 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         return null;
     }
 
+    // A block runs in a fresh scope: a new Environment whose parent is the
+    // current one, so inner names shadow outer ones but outer stay visible.
+    @Override
+    public Void visitBlockStmt(Stmt.Block stmt) {
+        executeBlock(stmt.statements, new Environment(environment));
+        return null;
+    }
+
     @Override
     public Object visitVariableExpr(Expr.Variable expr) {
         return environment.get(expr.name);
@@ -142,6 +150,25 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
     private Object evaluate(Expr expr) {
         return expr.accept(this);
+    }
+
+    private void execute(Stmt stmt) {
+        stmt.accept(this);
+    }
+
+    // Swaps in the block's scope, runs the statements, then restores the old
+    // scope 
+    void executeBlock(List<Stmt> statements, Environment blockEnvironment) {
+        Environment previous = this.environment;
+        try {
+            this.environment = blockEnvironment;
+
+            for (Stmt statement : statements) {
+                execute(statement);
+            }
+        } finally {
+            this.environment = previous;
+        }
     }
 
     private boolean isTruthy(Object object) {
