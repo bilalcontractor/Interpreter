@@ -17,7 +17,6 @@ public class Scanner {
         this.source = source;
 
         keywords = new HashMap<>();
-        keywords.put("and",    TokenType.AND);
         keywords.put("class",  TokenType.CLASS);
         keywords.put("else",   TokenType.ELSE);
         keywords.put("false",  TokenType.FALSE);
@@ -25,7 +24,6 @@ public class Scanner {
         keywords.put("fun",    TokenType.FUN);
         keywords.put("if",     TokenType.IF);
         keywords.put("nil",    TokenType.NIL);
-        keywords.put("or",     TokenType.OR);
         keywords.put("print",  TokenType.PRINT);
         keywords.put("return", TokenType.RETURN);
         keywords.put("super",  TokenType.SUPER);
@@ -74,7 +72,15 @@ public class Scanner {
             case '>':
                 addToken(match('=') ? TokenType.GREATER_EQUAL : TokenType.GREATER);
                 break;
-            
+            case '&':
+                if (match('&')) addToken(TokenType.AND);
+                else Lox.error(line, "Unexpected character '&'; did you mean '&&'?");
+                break;
+            case '|':
+                if (match('|')) addToken(TokenType.OR);
+                else Lox.error(line, "Unexpected character '|'; did you mean '||'?");
+                break;
+
             case '/':
                 // Comments. Go through full comment until new line. 
                 if (match('/')) {
