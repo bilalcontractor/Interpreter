@@ -1,15 +1,79 @@
+// ============================================================
+//  test.lox  —  exercises every feature built so far
+//  Run with:  java Lox ../test.lox   (from inside src/, see notes)
+//  Each section prints a value; the comment shows what to expect.
+// ============================================================
+
+// ---------- 1. Arithmetic & precedence ----------
+print 1 + 2 * 3;        // 7.0   (* binds tighter than +)
+print (1 + 2) * 3;      // 9.0   (grouping overrides precedence)
+print 10 / 4;           // 2.5   (numbers are doubles)
+print 7 - 2 - 1;        // 4.0   (left-associative)
+
+// ---------- 2. Unary operators ----------
+print -5;               // -5.0
+print !true;            // false
+print !!false;          // false  (double negation)
+
+// ---------- 3. String concatenation ----------
+print "foo" + "bar";    // foobar  (+ joins two strings)
+
+// ---------- 4. Comparison & equality ----------
+print 3 > 2;            // true
+print 3 >= 3;           // true
+print 2 < 1;            // false
+print 1 == 1;           // true
+print 1 != 2;           // true
+
+// ---------- 5. Ternary  (cond ? then : else) ----------
+print 2 > 1 ? "yes" : "no";   // yes
+print false ? "a" : "b";      // b
+
+// ---------- 6. Logical && / || return an OPERAND, not just a bool ----------
+print true && "kept";   // kept     (&& returns right when left is truthy)
+print false || "fallback"; // fallback  (|| returns right when left is falsy)
+print true || "skipped";   // true    (|| returns left when left is truthy)
+
+// ---------- 7. Short-circuiting: the skipped side never runs ----------
+var executed = "no";
+false && (executed = "yes");   // right side skipped -> assignment never happens
+print executed;                // no
+true || (executed = "yes");    // right side skipped again
+print executed;                // no
+
+// ---------- 8. Variables & assignment ----------
 var a = 1;
-var b = 2;
-print a;
-print b;
+a = a + 4;
+print a;                // 5.0
 
-a = 10;
-print a;
+// assignment is an EXPRESSION, so it can be chained (returns the value)
+var b;
+var c;
+b = c = 10;
+print b;                // 10.0
+print c;                // 10.0
 
-b = a = 5;
-print a;
-print b;
+// ---------- 9. Block scope & shadowing ----------
+var x = "global";
+{
+    var x = "inner";    // shadows the outer x only inside this block
+    print x;            // inner
+}
+print x;                // global  (outer x untouched)
 
-var greeting = "hello";
-greeting = greeting + " world";
-print greeting;
+// ---------- 10. if / else ----------
+if (a == 5) print "a is five"; else print "a is not five";  // a is five
+if (1 > 2) print "nope"; else print "else branch";          // else branch
+
+// ---------- 11. while loop ----------
+var i = 0;
+while (i < 3) {
+    print i;            // 0.0, then 1.0, then 2.0
+    i = i + 1;
+}
+
+// ---------- 12. Comma operator (evaluates all, yields the last) ----------
+print (1, 2, 3);        // 3.0
+
+// ---------- Everything above should print without a single runtime error ----------
+print "all tests finished";   // all tests finished
