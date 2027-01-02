@@ -111,6 +111,16 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     } 
 
     @Override
+    public Void visitIfStmt(Stmt.If stmt) {
+        if (isTruthy(evaluate(stmt.condition))) {
+            execute(stmt.thenBranch);
+        } else if (stmt.elseBranch != null) {
+            execute(stmt.elseBranch);
+        }
+        return null;
+    }
+
+    @Override
     public Void visitPrintStmt(Stmt.Print stmt) {
         Object value = evaluate(stmt.expression);
         System.out.println(value.toString());
@@ -176,13 +186,6 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         if (object instanceof Boolean) return (boolean) object;
         return true;
     }
-
-    // private boolean isEqual(Object a, Object b) {
-    //     if (a == null && b == null) return true;
-    //     if (a == null) return false;
-
-    //     return a.equals(b);
-    // } 
 
     private void checkNumberOperand(Token operator, Object number) {
         if (number instanceof Double) return;
