@@ -124,13 +124,40 @@ public class Parser {
     // Right-associative: the else branch recurses into ternary(), so
     // a ? b : c ? d : e groups as a ? b : (c ? d : e).
     private Expr ternary() {
-        Expr expr = equality();
+        Expr expr = or();
 
         if (match(TokenType.QUESTION)) {
             Expr thenBranch = expression();
             consume(TokenType.COLON, "Expect a ':' for ternary operator");
             Expr elseBranch = ternary();
             expr = new Expr.Ternary(expr, thenBranch, elseBranch);
+        }
+
+        return expr;
+    }
+
+    // Left-associative via the while loop; || binds looser than &&, or()
+    // sits above and() 
+    private Expr or() {
+        Expr expr = and();
+
+        while (match(TokenType.OR)) {
+            Token operator = previous();
+            Expr right = and();
+            expr = new Expr.Logical(expr, operator, right);
+        }
+
+        return expr;
+    }
+
+    // && binds tighter than ||, so its operands are equality expressions.
+    private Expr and() {
+        Expr expr = equality();
+
+        while (match(TokenType.AND)) {
+            Token operator = previous();
+            Expr right = equality();
+            expr = new Expr.Logical(expr, operator, right);
         }
 
         return expr;

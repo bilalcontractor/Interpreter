@@ -104,7 +104,21 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         return evaluate(expr.elseBranch);
     }
 
-    @Override 
+    @Override
+    public Object visitLogicalExpr(Expr.Logical expr) {
+        Object left = evaluate(expr.left);
+        
+        // Only evaluate left side first
+        if (expr.operator.type == TokenType.OR) {
+            if (isTruthy(left)) return left;   // true || _  -> skip right
+        } else { // AND
+            if (!isTruthy(left)) return left;  // false && _ -> skip right
+        }
+
+        return evaluate(expr.right);
+    }
+
+    @Override
     public Void visitExpressionStmt(Stmt.Expression stmt) {
         evaluate(stmt.expression);
         return null;
